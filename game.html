@@ -22,6 +22,7 @@ svg{width:100%;background:#0a0500;border-radius:12px}
 .price{font-size:2rem;font-weight:bold}
 .good{color:var(--g)}.bad{color:var(--r)}.small{font-size:.85rem;color:var(--m)}
 .size{display:flex;gap:10px}
+.big{font-size:3rem;font-weight:900;line-height:1.1}.gold{color:#ffd23f;font-size:1.25rem;font-weight:bold}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@ svg{width:100%;background:#0a0500;border-radius:12px}
 <div class="score"><div>Cash<b id="sCash"></b></div><div>Shares<b id="sShares"></b></div><div>Premium kept<b id="sPrem"></b></div><div>Round<b id="sRound"></b></div></div>
 <div class="card" id="stage" aria-live="polite">Loading prices…</div>
 <div class="card" id="greeks" hidden></div>
+<div class="card"><h2>Top 10 players</h2><div id="board">Loading scores…</div></div>
 <div class="card small"><h2>How it works</h2>
 <p>You start with $5,000 of play money. Buy 100 shares, then sell one call: weekly (5 trading days) or monthly (21).</p>
 <p>Partway through you can buy the call back. Your shares then can't be called away, but the stock can still drop.</p>
@@ -94,6 +96,7 @@ function chart(strike){
   const line=pts.map((v,i)=>(8+i*26)+","+y(v)).join(" ");
   return `<div><b>${G.sym}</b> <span class="price">${money(price())}</span> <span class="small">${s.d[end]}</span></div>
   <svg viewBox="0 0 640 240">${strike?`<line x1="0" x2="640" y1="${y(strike)}" y2="${y(strike)}" stroke="#ff5252" stroke-dasharray="8 6" stroke-width="2"/>`:""}
+  <polygon points="8,240 ${line} ${8+(pts.length-1)*26},240" fill="#e2e627" opacity=".15"/>
   <polyline points="${line}" fill="none" stroke="#e2e627" stroke-width="4"/></svg>`;
 }
 
@@ -119,6 +122,16 @@ function over(title,text){
   <p>Final money: <b>${money(total)}</b> <span class="${p>=0?"good":"bad"}">(${p>=0?"up":"down"} ${money(Math.abs(p))})</span><br>Premium kept: ${money(G.prem)}</p>
   ${btn("again","Play again","go")}`);
   $("again").onclick=pick;
+  const entry={total:Math.round(total*100)/100,sym:G.sym,mode:TERM===5?"Weekly":"Monthly",round:G.round};
+  $("stage").insertAdjacentHTML("beforeend",'<input id="pname" maxlength="12" placeholder="Your nickname" style="width:100%;padding:14px;font-size:1rem">'+btn("post","Post my score","go"));
+  $("post").onclick=()=>{
+    const name=$("pname").value.trim(), b=$("post");
+    if(!name||!window.postScore) return;
+    b.disabled=true;
+    window.postScore({name:name,...entry})
+      .then(()=>{b.textContent="Posted!";})
+      .catch(()=>{b.disabled=false;b.textContent="Couldn't post. Try again";});
+  };
 }
 function buy(){
   const p=price(), cost=p*100;
@@ -152,14 +165,53 @@ function sell(){
   });
 }
 function run(){
-  G.day++;
-  const c=G.call;
-  if(c.open) greeks(option(price(),c.k,TERM-G.day,c.iv)); else $("greeks").hidden=true;
-  show(`${chart(c.k)}<p>Day ${G.day} of ${TERM}. Strike ${money(c.k)}.</p>`);
-  setTimeout(()=>{
-    if(c.open&&!c.asked&&G.day>=Math.floor(TERM*0.6)) return close();
-    if(G.day<TERM) run(); else expire();
-  },TERM===5?850:250);
+  const c=G.call, d=STOCKS[G.sym], from=G.day, HIST=10, first=G.i-HIST;
+  const stop=c.open&&!c.asked?Math.floor(TERM*0.6):TERM, ms=TERM===5?1400:450;
+  const calm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  show(`<div id="date" class="small"></div><div id="big" class="big"></div>
+  <div class="gold">${money(c.got)} premium collected</div><div id="status"></div>
+  <svg viewBox="0 0 640 260"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#e2e627" stop-opacity=".5"/><stop offset="1" stop-color="#e2e627" stop-opacity="0"/></linearGradient></defs>
+  <path id="area" fill="url(#fade)"/><line id="strike" x1="10" x2="610" stroke="#ff5252" stroke-width="2" stroke-dasharray="8 6"/>
+  <line x1="610" x2="610" y1="10" y2="240" stroke="#ff6600" stroke-width="3"/>
+  <text x="604" y="256" fill="#ff6600" text-anchor="end" font-size="15">${TERM===5?"Weekly":"Monthly"} expiration</text>
+  <path id="line" fill="none" stroke="#e2e627" stroke-width="4" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #e2e627)"/>
+  <g id="sparks" fill="#fff"></g><circle id="dot" r="8" fill="#fff" stroke="#e2e627" stroke-width="4"/></svg>`);
+  const sparks=[]; let start=null, lo=null, hi=null, seen=from;
+  if(c.open) greeks(option(price(),c.k,TERM-from,c.iv)); else $("greeks").hidden=true;
+  function frame(now){
+    if(start===null) start=now;
+    const t=Math.min(stop,from+(now-start)/ms), u=HIST+t, n=Math.floor(u);
+    const vals=d.c.slice(first,first+n+1);
+    const tip=u>n?d.c[first+n]+(d.c[first+n+1]-d.c[first+n])*(u-n):vals[n];
+    const pts=vals.map((v,k)=>[k,v]); pts.push([u,tip]);
+    const all=pts.map(p=>p[1]).concat(c.k), pad=(Math.max(...all)-Math.min(...all))*0.15||1;
+    const wantLo=Math.min(...all)-pad, wantHi=Math.max(...all)+pad;
+    lo=lo===null?wantLo:lo+(wantLo-lo)*0.08; hi=hi===null?wantHi:hi+(wantHi-hi)*0.08;
+    const X=k=>10+600*k/(HIST+TERM), Y=v=>230-210*(v-lo)/(hi-lo);
+    const path="M"+pts.map(p=>X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("L");
+    const x=X(u), y=Y(tip);
+    $("line").setAttribute("d",path);
+    $("area").setAttribute("d",path+`L${x} 240L10 240Z`);
+    $("strike").setAttribute("y1",Y(c.k)); $("strike").setAttribute("y2",Y(c.k));
+    $("dot").setAttribute("cx",x); $("dot").setAttribute("cy",y);
+    if(!calm){
+      if(Math.random()<0.5) sparks.push({x:x+(Math.random()-0.5)*8,y:y,life:1});
+      sparks.forEach(p=>{p.y+=2;p.life-=0.025;});
+      while(sparks.length&&sparks[0].life<=0) sparks.shift();
+      $("sparks").innerHTML=sparks.map(p=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" opacity="${p.life.toFixed(2)}"/>`).join("");
+    }
+    const day=Math.floor(t);
+    $("date").textContent=`${d.d[G.i+day]} · day ${day} of ${TERM}`;
+    $("big").textContent="$"+tip.toFixed(2);
+    $("status").innerHTML=!c.open?'<span class="good">Call bought back. Shares safe.</span>'
+      :tip>c.k?`<span class="bad">Above your ${money(c.k)} strike</span>`:`<span class="good">Under your ${money(c.k)} strike</span>`;
+    if(day>seen){seen=day;G.day=day;if(c.open) greeks(option(price(),c.k,TERM-day,c.iv));}
+    if(t<stop) return requestAnimationFrame(frame);
+    G.day=stop;
+    setTimeout(()=>stop<TERM?close():expire(),700);
+  }
+  requestAnimationFrame(frame);
 }
 function close(){
   const c=G.call, cost=option(price(),c.k,TERM-G.day,c.iv).price*100;
@@ -197,6 +249,31 @@ Promise.all(LIST.map(([s])=>fetch("/api/prices?sym="+s).then(r=>r.json()).then(o
   const d=Object.keys(o).sort();
   if(d.length>=240) STOCKS[s]={d:d,c:d.map(k=>o[k])};
 }).catch(()=>{}))).then(pick);
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getFirestore, collection, addDoc, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+const firebaseConfig = {
+    apiKey: "AIzaSyAvjab3z3_GTsI5rJAdmvDx-LVu9jYukSc",
+    authDomain: "woadie-community-board-e2bf2.firebaseapp.com",
+    projectId: "woadie-community-board-e2bf2",
+    storageBucket: "woadie-community-board-e2bf2.firebasestorage.app",
+    messagingSenderId: "1092879614127",
+    appId: "1:1092879614127:web:a18defd3791d6fa9e8145a",
+    measurementId: "G-1D6RVP2KEW"
+};
+const scores=collection(getFirestore(initializeApp(firebaseConfig)),"gameScores");
+const board=document.getElementById("board");
+window.postScore=entry=>addDoc(scores,entry);
+onSnapshot(query(scores,orderBy("total","desc"),limit(10)),snap=>{
+  const list=document.createElement("ol");
+  snap.forEach(doc=>{
+    const x=doc.data(), li=document.createElement("li");
+    li.textContent=`${x.name}: $${Number(x.total).toLocaleString("en-US")} · ${x.sym} · ${x.mode}`;
+    list.appendChild(li);
+  });
+  board.replaceChildren(snap.empty?"No scores yet. Be the first.":list);
+},()=>{board.textContent="Scoreboard isn't available right now.";});
 </script>
 </body>
 </html>
