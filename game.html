@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don't Get Called! — Covered Call Game</title>
+<style>
+:root{--o:#ff6600;--y:#e2e627;--g:#2ecc71;--r:#ff5252;--m:#b9b9b9}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:1.0625rem/1.45 Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:14px}
+h1,h2{margin:0 0 8px;color:var(--y);text-transform:uppercase}
+header,.card{border:2px solid var(--o);border-radius:15px;padding:16px;margin-bottom:12px}
+header{text-align:center}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.score div{border:2px solid #333;border-radius:12px;padding:8px;text-align:center;color:var(--m)}
+.score b{display:block;color:var(--y)}
+button{display:block;width:100%;min-height:56px;margin:10px 0;padding:12px;border:2px solid var(--o);border-radius:16px;background:#111;color:#fff;font:bold 1rem Arial,sans-serif}
+button.go{background:var(--o);color:#000}
+button:disabled{opacity:.4}
+svg{width:100%;background:#0a0500;border-radius:12px}
+.price{font-size:2rem;font-weight:bold}
+.good{color:var(--g)}.bad{color:var(--r)}.small{font-size:.85rem;color:var(--m)}
+.size{display:flex;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>Don't Get Called!</h1><b>Sell a call. Keep the money. Keep your shares.</b>
+<div class="small">Real 2025 stock prices. The game ends when your shares get called away.</div></header>
+<div class="score"><div>Cash<b id="sCash"></b></div><div>Shares<b id="sShares"></b></div><div>Premium kept<b id="sPrem"></b></div><div>Round<b id="sRound"></b></div></div>
+<div class="card" id="stage" aria-live="polite">Loading prices…</div>
+<div class="card" id="greeks" hidden></div>
+<div class="card small"><h2>How it works</h2>
+<p>You start with $5,000 of play money. Buy 100 shares, then sell one call: weekly (5 trading days) or monthly (21).</p>
+<p>Partway through you can buy the call back. Your shares then can't be called away, but the stock can still drop.</p>
+<p>If the price ends above your strike, your shares are sold at the strike and the game is over.</p>
+<p>Premiums and Greeks are game math, not real option prices. Fees, taxes, dividends and early assignment are left out. Not financial advice. Real covered calls can lose money.</p></div>
+<div class="size"><button id="down">A− smaller text</button><button id="up">A+ bigger text</button></div>
+</div>
+<script>
+"use strict";
+const START=5000, RATE=0.04;
+const LIST=[["MP","MP Materials"],["LPTH","LightPath"],["U","Unity"],["AAPL","Apple"],["F","Ford"],["SOFI","SoFi"],["PFE","Pfizer"],["T","AT&T"],["SNAP","Snap"]];
+const STOCKS={};
+let G=null, TERM=5;
+const $=id=>document.getElementById(id);
+const money=v=>(v<0?"-$":"$")+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const pct=v=>Math.round(v*100)+"%";
+const price=()=>STOCKS[G.sym].c[G.i+G.day];
+const btn=(id,text,cls)=>`<button id="${id}" class="${cls||""}">${text}</button>`;
+
+function score(){
+  $("sCash").textContent=money(G?G.cash:START);
+  $("sShares").textContent=G&&G.shares?"100 "+G.sym:"0";
+  $("sPrem").textContent=money(G?G.prem:0);
+  $("sRound").textContent=G?G.round:"—";
+}
+function show(html){ score(); $("stage").innerHTML=html; }
+
+function norm(x){
+  const t=1/(1+0.2316419*Math.abs(x));
+  const p=0.3989423*Math.exp(-x*x/2)*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  return x>0?1-p:p;
+}
+function option(S,K,days,iv){
+  const T=Math.max(days/252,0.0001), sq=Math.sqrt(T);
+  const d1=(Math.log(S/K)+(RATE+iv*iv/2)*T)/(iv*sq), d2=d1-iv*sq;
+  const disc=Math.exp(-RATE*T), phi=Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI);
+  return {price:Math.max(S*norm(d1)-K*disc*norm(d2),0.001), delta:norm(d1), gamma:phi/(S*iv*sq),
+    theta:(-(S*phi*iv)/(2*sq)-RATE*K*disc*norm(d2))/252, vega:S*phi*sq/100, rho:K*T*disc*norm(d2)/100};
+}
+function volatility(){
+  const c=STOCKS[G.sym].c, r=[];
+  for(let i=G.i-29;i<=G.i;i++) r.push(Math.log(c[i]/c[i-1]));
+  const m=r.reduce((a,b)=>a+b,0)/r.length;
+  const sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/r.length);
+  return Math.min(1.5,Math.max(0.15,sd*Math.sqrt(252)));
+}
+function greeks(o){
+  $("greeks").hidden=false;
+  $("greeks").innerHTML=`<h2>The Greeks</h2>
+  <p><b>Delta ${o.delta.toFixed(2)}</b>: about a ${pct(o.delta)} chance you get called.</p>
+  <p><b>Gamma ${o.gamma.toFixed(3)}</b>: how fast Delta changes when the stock moves $1.</p>
+  <p><b>Theta ${money(o.theta*100)} a day</b>: time melting off the call. That helps the seller.</p>
+  <p><b>Vega ${money(o.vega*100)}</b>: how much the call changes if volatility moves 1 point.</p>
+  <p><b>Rho ${money(o.rho*100)}</b>: how much it changes if interest rates move 1 point.</p>`;
+}
+function chart(strike){
+  const s=STOCKS[G.sym], end=G.i+G.day, pts=s.c.slice(end-24,end+1);
+  let lo=Math.min(...pts,strike||Infinity), hi=Math.max(...pts,strike||0);
+  const pad=(hi-lo)*0.12||1; lo-=pad; hi+=pad;
+  const y=v=>(230-220*(v-lo)/(hi-lo)).toFixed(1);
+  const line=pts.map((v,i)=>(8+i*26)+","+y(v)).join(" ");
+  return `<div><b>${G.sym}</b> <span class="price">${money(price())}</span> <span class="small">${s.d[end]}</span></div>
+  <svg viewBox="0 0 640 240">${strike?`<line x1="0" x2="640" y1="${y(strike)}" y2="${y(strike)}" stroke="#ff5252" stroke-dasharray="8 6" stroke-width="2"/>`:""}
+  <polyline points="${line}" fill="none" stroke="#e2e627" stroke-width="4"/></svg>`;
+}
+
+function pick(){
+  G=null; $("greeks").hidden=true;
+  const i=40+Math.floor(Math.random()*140);
+  const ok=LIST.filter(([s])=>STOCKS[s]&&STOCKS[s].c[i]*100<=START);
+  show(`<h2>Pick your call length</h2>
+  ${btn("wk","Weekly"+(TERM===5?" ✓":""))}${btn("mo","Monthly"+(TERM===21?" ✓":""))}
+  <h2>Pick a company</h2><div class="small">Only stocks where 100 shares fit ${money(START)}.</div>
+  ${ok.map(([s,n])=>btn("s-"+s,s+" · "+n)).join("")||"<p>Prices didn't load. Check api/prices.js, then refresh.</p>"}`);
+  $("wk").onclick=()=>{TERM=5;pick();};
+  $("mo").onclick=()=>{TERM=21;pick();};
+  ok.forEach(([s])=>$("s-"+s).onclick=()=>{
+    G={sym:s,i:i,day:0,cash:START,shares:0,cost:0,prem:0,round:1,call:null};
+    buy();
+  });
+}
+function over(title,text){
+  const total=G.cash+(G.shares?price()*100:0), p=total-START;
+  $("greeks").hidden=true;
+  show(`${chart(G.call&&G.call.k)}<h2>${title}</h2><p>${text}</p>
+  <p>Final money: <b>${money(total)}</b> <span class="${p>=0?"good":"bad"}">(${p>=0?"up":"down"} ${money(Math.abs(p))})</span><br>Premium kept: ${money(G.prem)}</p>
+  ${btn("again","Play again","go")}`);
+  $("again").onclick=pick;
+}
+function buy(){
+  const p=price(), cost=p*100;
+  if(cost>G.cash) return over("Game over",`100 shares now cost ${money(cost)}, more than your cash.`);
+  show(`${chart()}<h2>Buy to open</h2>${btn("buy","Buy 100 shares for "+money(cost),"go")}`);
+  $("buy").onclick=()=>{G.cash-=cost;G.shares=100;G.cost=p;sell();};
+}
+function sell(){
+  if(G.i+TERM>=STOCKS[G.sym].c.length) return over("You made it!","The 2025 prices ran out and you never got called.");
+  $("greeks").hidden=true;
+  const p=price(), iv=volatility(), sig=iv*Math.sqrt(TERM/252);
+  const step=p<10?0.25:p<25?0.5:p<80?1:5;
+  let last=p;
+  const picks=[["Close strike",0.25],["Middle strike",0.8],["Far strike",1.5]].map(([name,z])=>{
+    let k=Math.ceil(p*Math.exp(z*sig)/step)*step;
+    while(k<=last) k+=step;
+    last=k;
+    return {name,k,o:option(p,k,TERM,iv)};
+  });
+  show(`${chart()}<h2>Sell to open</h2><p>Your cost: ${money(G.cost)} a share. Pick a strike:</p>
+  ${picks.map((c,n)=>btn("k"+n,`${c.name}: ${money(c.k)}<br><span class="good">Get ${money(c.o.price*100)} now</span> · ${pct(c.o.delta)} chance called`)).join("")}
+  <div id="confirm"></div>`);
+  picks.forEach((c,n)=>$("k"+n).onclick=()=>{
+    greeks(c.o);
+    $("confirm").innerHTML=btn("yes",`Sell the ${money(c.k)} call`,"go");
+    $("yes").onclick=()=>{
+      const got=c.o.price*100;
+      G.call={k:c.k,got:got,iv:iv,open:true,asked:false};
+      G.cash+=got; G.prem+=got; run();
+    };
+  });
+}
+function run(){
+  G.day++;
+  const c=G.call;
+  if(c.open) greeks(option(price(),c.k,TERM-G.day,c.iv)); else $("greeks").hidden=true;
+  show(`${chart(c.k)}<p>Day ${G.day} of ${TERM}. Strike ${money(c.k)}.</p>`);
+  setTimeout(()=>{
+    if(c.open&&!c.asked&&G.day>=Math.floor(TERM*0.6)) return close();
+    if(G.day<TERM) run(); else expire();
+  },TERM===5?850:250);
+}
+function close(){
+  const c=G.call, cost=option(price(),c.k,TERM-G.day,c.iv).price*100;
+  c.asked=true;
+  show(`${chart(c.k)}<h2>Buy to close?</h2><p>You got ${money(c.got)}. Buying it back costs ${money(cost)}.</p>
+  ${btn("close","Buy to close for "+money(cost),"go")}${btn("ride","Let it ride")}`);
+  $("close").disabled=cost>G.cash;
+  $("close").onclick=()=>{G.cash-=cost;G.prem-=cost;c.open=false;run();};
+  $("ride").onclick=run;
+}
+function expire(){
+  const c=G.call, p=price();
+  if(c.open&&p>c.k){
+    G.cash+=c.k*100; G.shares=0;
+    return over("Game over: you got called",`Unfortunately, your shares were sold at the strike price of ${money(c.k)} each (${money(c.k*100)} total), even though the stock ended at ${money(p)}.`);
+  }
+  $("greeks").hidden=true;
+  show(`${chart(c.k)}<h2 class="good">You kept your shares!</h2>
+  ${btn("keep","Keep shares, sell another call","go")}${btn("out","Sell shares for "+money(p*100))}`);
+  const next=()=>{G.i+=TERM;G.day=0;G.round++;G.call=null;};
+  $("keep").onclick=()=>{next();sell();};
+  $("out").onclick=()=>{
+    G.cash+=p*100;G.shares=0;next();
+    if(G.i+TERM>=STOCKS[G.sym].c.length) over("You made it!","The 2025 prices ran out and you never got called.");
+    else buy();
+  };
+}
+
+let size=16;
+const resize=d=>{size=Math.min(26,Math.max(13,size+d));document.documentElement.style.fontSize=size+"px";};
+$("down").onclick=()=>resize(-2);
+$("up").onclick=()=>resize(2);
+
+Promise.all(LIST.map(([s])=>fetch("/api/prices?sym="+s).then(r=>r.json()).then(o=>{
+  const d=Object.keys(o).sort();
+  if(d.length>=240) STOCKS[s]={d:d,c:d.map(k=>o[k])};
+}).catch(()=>{}))).then(pick);
+</script>
+</body>
+</html>
