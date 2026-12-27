@@ -1,8 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Woadie</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--woadie-orange:#ff6600;--woadie-black:#010101;--woadie-white:#fff;--woadie-yellow:#e2e627}
+body{font-family:Arial,sans-serif;margin:0;background:linear-gradient(160deg,#0a1128 0%,#0d1633 50%,#0a1128 100%);background-attachment:fixed;min-height:100vh;color:var(--woadie-white);display:flex;flex-direction:column;align-items:center}
+header{text-align:center;margin:30px 0;padding:20px;border-radius:15px;border:4px solid var(--woadie-orange);box-shadow:0 0 25px rgba(255,102,0,.4);background:rgba(0,0,0,.85);width:90%;max-width:600px}
+h1{color:var(--woadie-yellow);font-size:3.5em;text-shadow:3px 3px 0 rgba(0,0,0,.8);margin:0;font-family:Montserrat,sans-serif;letter-spacing:-2px}
+.content-card{margin:15px 0;padding:25px;background:rgba(0,0,0,.9);border:2px solid var(--woadie-orange);border-radius:15px;width:90%;max-width:600px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.content-card h2{margin-top:0;color:var(--woadie-orange);font-family:Montserrat,sans-serif;text-transform:uppercase;font-size:1.4em}
+.tiktok-special{border:3px solid var(--woadie-white);box-shadow:0 0 20px rgba(255,255,255,.2)}
+.tiktok-btn{background:var(--woadie-orange);color:#000!important;padding:18px 40px;text-decoration:none;font-weight:800;border-radius:50px;display:inline-block;margin-top:15px;font-family:Montserrat,sans-serif;animation:pulse-glow 2s infinite}
+@keyframes pulse-glow{0%{box-shadow:0 0 0 0 rgba(255,102,0,.7)}70%{box-shadow:0 0 0 15px rgba(255,102,0,0)}100%{box-shadow:0 0 0 0 rgba(255,102,0,0)}}
+.benefit{cursor:pointer;padding:12px;margin:10px 0;background:var(--woadie-yellow);color:#000;border-radius:8px;font-weight:bold;transition:.3s;text-align:center}
+.benefit:hover{background:var(--woadie-orange);transform:translateX(5px)}
+.benefit-info{display:none;padding:15px;background:rgba(255,255,255,.1);border-left:4px solid var(--woadie-orange);margin-bottom:10px;font-style:italic}
+.product-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:15px;margin-top:20px}
+.product{border:2px solid #333;padding:20px;width:240px;text-align:center;background:rgba(0,0,0,.8);border-radius:15px}
+.product img{width:100%;border-radius:10px;margin-bottom:10px}
+.action-btn{padding:15px 25px;font-size:1em;background:var(--woadie-orange);color:#000;border:none;border-radius:50px;cursor:pointer;font-weight:bold;width:100%;text-decoration:none;display:block;box-sizing:border-box;text-align:center}
+.action-btn:hover{background:#ff8533}
+.story-input,.calc input{width:100%;padding:12px;background:#111;color:#fff;border:2px solid var(--woadie-white);border-radius:10px;box-sizing:border-box;font-size:1em;font-family:inherit}
+.story-input{height:120px;resize:none}
+.board-container{margin-top:20px;max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.anonymous-post{background:rgba(255,255,255,.05);border-left:4px solid var(--woadie-orange);padding:15px;border-radius:8px}
+.anonymous-tag{font-size:.8em;color:var(--woadie-orange);font-family:Montserrat,sans-serif;text-transform:uppercase;display:block}
+.newswire-container{max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.news-item{background:rgba(255,255,255,.03);border:1px solid #222;padding:12px;border-radius:8px;display:flex;flex-direction:column;gap:4px}
+.news-meta{display:flex;justify-content:space-between;font-size:.75em;font-family:Montserrat,sans-serif}
+.ticker-tag,.ticker-premium{background:var(--woadie-yellow);color:#000;padding:2px 6px;border-radius:4px;font-weight:800}
+.ticker-premium{background:#2ecc71}
+.news-time{color:#777}.news-title{font-weight:bold;font-size:.95em}.news-desc{font-size:.85em;color:#aaa;line-height:1.3}
+.tradingview-widget-container{width:100%;height:400px;margin-top:15px;border-radius:10px;overflow:hidden;border:1px solid #333}
+.video-placeholder{width:90%;max-width:600px;margin:20px 0;background:#000;border:2px solid var(--woadie-yellow);border-radius:15px;text-align:center;padding:15px;box-sizing:border-box}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc label{font-size:.85em;color:#aaa;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.result div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #333}
+.result b{color:var(--woadie-yellow);text-align:right}
+@media (max-width:480px){h1{font-size:2.2em}header{padding:15px;margin:15px 0}.content-card,.video-placeholder{width:94%;padding:18px}.content-card h2{font-size:1.15em}.product{width:100%;max-width:280px}.tradingview-widget-container{height:320px}.video-placeholder iframe{height:220px}}
+@media (min-width:1200px){.content-card,.video-placeholder,header{max-width:750px}}
+html{scroll-behavior:smooth}
+.jump{width:90%;max-width:600px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.jump a{padding:10px 14px;border:2px solid var(--woadie-orange);border-radius:50px;color:var(--woadie-orange);background:#000;text-decoration:none;font-weight:bold;font-size:.9em}
+.to-top{position:fixed;right:16px;bottom:16px;z-index:10;width:52px;height:52px;border-radius:50%;background:var(--woadie-orange);color:#000;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:1.5em;text-decoration:none}
+footer{padding-bottom:90px!important}
+</style>
+<script src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body id="top">
+<a class="to-top" href="#top" aria-label="Back to top">↑</a>
 
 <header><h1>Woadie</h1></header>
 
-<nav class="jump"><a href="#board">Community</a><a href="#shop">TikTok Shop</a><a href="#news">Newswire</a><a href="#calculator">Calculator</a><a href="#scanner">Scanner</a><a href="#econ">Economy</a><a href="#earnings">Earnings</a><a href="#benefits">Benefits</a><a href="#book">Book</a><a href="#cashapp">Cash App</a></nav>
-<nav class="jump"><a href="#book">Book</a><a href="#board">Community</a><a href="#shop">TikTok Shop</a><a href="#news">Newswire</a><a href="#calculator">Calculator</a><a href="#game.html">Play the Game</a><a href="#scanner">Scanner</a><a href="#econ">Economy</a><a href="#earnings">Earnings</a><a href="#benefits">Benefits</a><a href="#cashapp">Cash App</a></nav>
+<nav class="jump"><a href="#book">Book</a><a href="#board">Community</a><a href="#shop">TikTok Shop</a><a href="#news">Newswire</a><a href="#calculator">Calculator</a><a href="/game.html">Play the Game</a><a href="#scanner">Scanner</a><a href="#econ">Economy</a><a href="#earnings">Earnings</a><a href="#benefits">Benefits</a><a href="#cashapp">Cash App</a></nav>
 
 <div class="content-card" id="book" style="border-color:var(--woadie-yellow)">
 <h2 style="color:var(--woadie-yellow)">The Book</h2>
@@ -11,13 +64,86 @@
 
 <div id="board" class="content-card" style="border-color:var(--woadie-white)">
 <h2 style="color:var(--woadie-white)">Safe Space Community Board</h2>
-@@ -141,153 +146,148 @@
-<div class="benefit-info" id="b3">No extra capital needed — if you own 100+ shares of a stock, you can start selling calls against that position right away.</div>
+<p style="font-style:italic;color:#aaa">Share your struggles, what you are currently working on, or your mental health recovery journey. Anything submitted here is completely anonymous for everyone to read worldwide.</p>
+<textarea id="storyInput" class="story-input" placeholder="Type your reflections or thoughts here..."></textarea>
+<button class="action-btn" id="postBtn" style="margin-top:10px">POST ANONYMOUSLY</button>
+<div class="board-container" id="boardContainer"></div>
 </div>
 
-<div class="content-card" id="book" style="border-color:var(--woadie-yellow)">
-<h2 style="color:var(--woadie-yellow)">The Book</h2>
-<div class="product-grid" id="book-list"></div>
+<div id="shop" class="content-card tiktok-special">
+<h2 style="color:var(--woadie-white)">Official TikTok Shop</h2>
+<p style="color:var(--woadie-orange);font-weight:bold">Join the movement @anime108310</p>
+<a href="https://www.tiktok.com/@anime108310?lang=en" target="_blank" class="tiktok-btn">🛒 VISIT MY TIKTOK SHOP</a>
+</div>
+
+<div class="video-placeholder">
+<h2 style="font-family:Montserrat;color:var(--woadie-yellow)">Helping People Is The Best Mindset</h2>
+<iframe width="100%" height="315" src="https://www.youtube.com/embed/2hNcyxYL-Bs" frameborder="0" style="border-radius:10px" allowfullscreen></iframe>
+</div>
+
+<div id="news" class="content-card" style="border-color:var(--woadie-yellow)">
+<h2 style="color:var(--woadie-yellow)">Woadie Alpha Newswire</h2>
+<p style="font-style:italic;color:#aaa;font-size:.85em">Premium option targets, value plays, and tech movements I'm watching.</p>
+<div class="newswire-container" id="newswireContainer"></div>
+<div style="margin-top:25px;border-top:1px solid #222;padding-top:15px">
+<h3 style="font-family:Montserrat;font-size:1.1em">📊 LIVE MARKET TERMINAL</h3>
+<div class="tradingview-widget-container"><div id="tradingview_chart"></div></div>
+</div>
+</div>
+
+<div class="content-card" id="calculator" style="border-color:var(--woadie-yellow)">
+<h2 style="color:var(--woadie-yellow)">Covered Call Calculator</h2>
+<div class="calc">
+<button type="button" class="action-btn" id="weekly">Weekly</button>
+<button type="button" class="action-btn" id="monthly">Monthly</button>
+<label>Your cost per share ($)<input id="cost" type="number" step="any" value="48"></label>
+<label>Stock price now ($)<input id="price" type="number" step="any" value="50"></label>
+<label>Strike price ($)<input id="strike" type="number" step="any" value="52"></label>
+<label>Premium per share ($)<input id="prem" type="number" step="any" value="0.45"></label>
+<label>Contracts (100 shares each)<input id="contracts" type="number" value="1"></label>
+<label>Implied volatility (%)<input id="iv" type="number" step="any" value="40"></label>
+<label>Days to expiration<input id="days" type="number" value="7"></label>
+</div>
+<div class="result" id="result"></div>
+<p style="font-size:.75em;color:#aaa">Example numbers shown. Odds are a math estimate from implied volatility at expiration, not a promise. Early assignment can happen, and fees, taxes and dividends are left out. Covered calls cap your upside and you can still lose money. Educational only, not financial advice.</p>
+</div>
+
+<div id="scanner" class="content-card" style="border-color:var(--woadie-yellow)">
+<h2 style="color:var(--woadie-yellow)">Stock Scanner</h2>
+<p style="font-style:italic;color:#aaa;font-size:.85em">Filter and sort the market live — tap column headers or use the filter icon to build your own screen.</p>
+<div class="tradingview-widget-container">
+<div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-screener.js" async>
+{"width":"100%","height":500,"defaultColumn":"overview","defaultScreen":"general","market":"america","showToolbar":true,"colorTheme":"dark","locale":"en"}
+</script>
+</div>
+</div>
+
+<div id="econ" class="content-card" style="border-color:var(--woadie-yellow)">
+<h2 style="color:var(--woadie-yellow)">Economic Calendar</h2>
+<p style="font-style:italic;color:#aaa;font-size:.85em">Fed announcements, CPI, jobs reports — the events that move the whole market.</p>
+<div class="tradingview-widget-container">
+<div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+{"width":"100%","height":500,"colorTheme":"dark","isTransparent":false,"locale":"en","importanceFilter":"-1,0,1","countryFilter":"us"}
+</script>
+</div>
+</div>
+
+<div id="earnings" class="content-card" style="border-color:var(--woadie-yellow)">
+<h2 style="color:var(--woadie-yellow)">Upcoming Earnings</h2>
+<p style="font-style:italic;color:#aaa;font-size:.85em">Know when your covered-call stocks report — earnings can spike IV and move premiums fast.</p>
+<div class="newswire-container" id="earningsContainer"></div>
+</div>
+
+<div id="benefits" class="content-card">
+<h2>Covered Call Benefits</h2>
+<div class="benefit" onclick="toggleInfo('b1')">Generates Weekly Income</div>
+<div class="benefit-info" id="b1">Selling call options against shares you already own creates immediate cash premium, often on a weekly or monthly basis.</div>
+<div class="benefit" onclick="toggleInfo('b2')">Lowers Your Cost Basis</div>
+<div class="benefit-info" id="b2">Every premium you collect reduces the effective price you paid for your shares, cushioning downside risk over time.</div>
+<div class="benefit" onclick="toggleInfo('b3')">Works With Stock You Already Own</div>
+<div class="benefit-info" id="b3">No extra capital needed — if you own 100+ shares of a stock, you can start selling calls against that position right away.</div>
 </div>
 
 <div id="cashapp" class="content-card" style="text-align:center;border-color:var(--woadie-yellow)">
