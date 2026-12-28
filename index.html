@@ -43,10 +43,30 @@ h1{color:var(--woadie-yellow);font-size:3.5em;text-shadow:3px 3px 0 rgba(0,0,0,.
 @media (max-width:480px){h1{font-size:2.2em}header{padding:15px;margin:15px 0}.content-card,.video-placeholder{width:94%;padding:18px}.content-card h2{font-size:1.15em}.product{width:100%;max-width:280px}.tradingview-widget-container{height:320px}.video-placeholder iframe{height:220px}}
 @media (min-width:1200px){.content-card,.video-placeholder,header{max-width:750px}}
 html{scroll-behavior:smooth}
+.game-btn{display:flex;align-items:center;justify-content:center;gap:14px;width:90%;max-width:600px;box-sizing:border-box;margin:0 0 20px;padding:16px;background:#ece8e1;color:#111;border:3px solid #fff;border-radius:18px;text-decoration:none;font-family:Montserrat,sans-serif;animation:game-glow 1.6s infinite}
+.game-icon{font-size:2.4em;line-height:1}
+.game-btn b{display:block;font-size:1.35em}
+.game-btn small{display:block;font-size:.8em;font-weight:700}
+@keyframes game-glow{0%{box-shadow:0 0 0 0 rgba(236,232,225,.6)}70%{box-shadow:0 0 0 16px rgba(236,232,225,0)}100%{box-shadow:0 0 0 0 rgba(236,232,225,0)}}
+@media (prefers-reduced-motion:reduce){.game-btn{animation:none}}
 .jump{width:90%;max-width:600px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .jump a{padding:10px 14px;border:2px solid var(--woadie-orange);border-radius:50px;color:var(--woadie-orange);background:#000;text-decoration:none;font-weight:bold;font-size:.9em}
 .to-top{position:fixed;right:16px;bottom:16px;z-index:10;width:52px;height:52px;border-radius:50%;background:var(--woadie-orange);color:#000;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:1.5em;text-decoration:none}
 footer{padding-bottom:90px!important}
+/* ---- Woadie effects ---- */
+header{animation:head-glow 3s ease-in-out infinite}
+@keyframes head-glow{0%,100%{box-shadow:0 0 18px rgba(255,102,0,.35)}50%{box-shadow:0 0 40px rgba(255,102,0,.8)}}
+h1{background:linear-gradient(100deg,#e2e627 40%,#fff 50%,#e2e627 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 4s linear infinite}
+@keyframes shine{0%{background-position:100% 0}60%,100%{background-position:0 0}}
+.jump a{transition:transform .15s,background .15s,color .15s,box-shadow .15s}
+.jump a:hover,.jump a:active{background:var(--woadie-orange);color:#000;transform:translateY(-3px) scale(1.05);box-shadow:0 6px 16px rgba(255,102,0,.55)}
+#book-list .action-btn{animation:pulse-glow 2s infinite}
+.action-btn:active{transform:scale(.96)}
+.content-card h2::after{content:"";display:block;height:3px;width:40px;margin-top:6px;border-radius:3px;background:currentColor;transition:width .8s ease .2s}
+.content-card.seen h2::after{width:110px}
+.content-card.wait{opacity:0;transform:translateY(30px)}
+.content-card{transition:opacity .6s ease,transform .6s ease}
+@media (prefers-reduced-motion:reduce){header,h1,#book-list .action-btn{animation:none}.content-card,.content-card h2::after,.jump a{transition:none}}
 </style>
 <script src="https://s3.tradingview.com/tv.js"></script>
 </head>
@@ -55,7 +75,9 @@ footer{padding-bottom:90px!important}
 
 <header><h1>Woadie</h1></header>
 
-<nav class="jump"><a href="#book">Book</a><a href="#board">Community</a><a href="#shop">TikTok Shop</a><a href="#news">Newswire</a><a href="#calculator">Calculator</a><a href="/game.html">Play the Game</a><a href="#scanner">Scanner</a><a href="#econ">Economy</a><a href="#earnings">Earnings</a><a href="#benefits">Benefits</a><a href="#cashapp">Cash App</a></nav>
+<a class="game-btn" href="/game.html"><span class="game-icon" aria-hidden="true">&#127918;</span><span><b>PLAY THE GAME</b><small>Don't Get Called! &middot; Free to play</small></span></a>
+
+<nav class="jump"><a href="#book">Book</a><a href="#board">Community</a><a href="#shop">TikTok Shop</a><a href="#news">Newswire</a><a href="#calculator">Calculator</a><a href="#scanner">Scanner</a><a href="#econ">Economy</a><a href="#earnings">Earnings</a><a href="#benefits">Benefits</a><a href="#cashapp">Cash App</a></nav>
 
 <div class="content-card" id="book" style="border-color:var(--woadie-yellow)">
 <h2 style="color:var(--woadie-yellow)">The Book</h2>
@@ -288,6 +310,18 @@ window.addEventListener('DOMContentLoaded', () => {
         new TradingView.widget({ width: "100%", height: 400, symbol: "NYSE:U", interval: "1", range: "1D", timezone: "Etc/UTC", theme: "dark", style: "1", locale: "en", toolbar_bg: "#f1f3f6", enable_publishing: false, hide_side_toolbar: true, allow_symbol_change: true, container_id: "tradingview_chart" });
     }
 });
+</script>
+<script>
+/* Sections slide up as you scroll to them. Skipped if the phone asks for less motion. */
+(function(){
+  if(!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var io = new IntersectionObserver(function(list){
+    list.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.remove("wait"); e.target.classList.add("seen"); io.unobserve(e.target); }
+    });
+  }, {threshold:0, rootMargin:"0px 0px -40px 0px"});
+  Array.prototype.forEach.call(document.querySelectorAll(".content-card"), function(c){ c.classList.add("wait"); io.observe(c); });
+})();
 </script>
 </body>
 </html>
