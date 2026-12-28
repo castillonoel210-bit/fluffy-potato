@@ -818,6 +818,12 @@ function initAudio(){
   masterGain.connect(audioCtx.destination);
 }
 document.addEventListener("pointerdown", initAudio);
+/* A short pop on every button, so each tap is heard. */
+document.addEventListener("click", function(e){
+  var b = e.target.closest && e.target.closest("button");
+  if(!b || b.disabled || b.id === "soundBtn") return;
+  initAudio(); tone(520, 0, 0.09, "triangle", 0.45, 1040);
+}, true);
 document.addEventListener("keydown", initAudio);
 function tone(freq, start, dur, type, vol, slideTo){
   if(!soundOn || !audioCtx) return;
@@ -1044,9 +1050,10 @@ function runWeek(fromDay, toDay){
       (p > strike ? '<b class="bad">Price is over your strike.</b>' : 'Price is under your strike. Good.') :
       ' &middot; your shares are safe.');
     if(!REDUCED && now-lastSpark > 55){ lastSpark = now; sparkle(pth.tipX, pth.tipY); if(Math.random()<0.6) sparkle(pth.tipX, pth.tipY); }
+    /* tick all the way through: higher as the price goes up, faster near the strike */
+    var ref = G.call ? G.call.strike : DATA.closes[G.sym][G.idx]*1.05, gap = (ref-p)/ref;
+    if(now-lastTick > (strike && gap < 0.04 ? 180 : 420)){ lastTick = now; strikeTick(Math.max(0, Math.min(1, 1-gap/0.15))); }
     if(strike){
-      var gap = (strike-p)/strike;
-      if(gap < 0.04 && now-lastTick > 180){ lastTick = now; strikeTick(Math.max(0, Math.min(1, 1-gap/0.04))); }
       var whole = Math.floor(eased);
       if(whole > lastWhole && whole < TERM){ lastWhole = whole; G.day = whole; showGreeks(priceAt(whole), strike, TERM-whole, G.iv, call.prem*100); }
     }
@@ -1290,7 +1297,8 @@ function tradeRound(){
     var d = at(), pth = chartPaths(gm, d);
     if(!REDUCED && now-lastSpark > 55){ lastSpark = now; sparkle(pth.tipX, pth.tipY); if(Math.random()<0.6) sparkle(pth.tipX, pth.tipY); }
     var gap = (G.strike - pth.tipPrice)/G.strike;
-    if(Math.abs(gap) < 0.04 && now-lastTick > 600){ lastTick = now; strikeTick(Math.max(0, 1-Math.abs(gap)/0.04)); }
+    /* same tick as the covered call mode, all the way through: higher as the price goes up, faster near the strike */
+    if(now-lastTick > (gap < 0.04 ? 180 : 420)){ lastTick = now; strikeTick(Math.max(0, Math.min(1, 1-gap/0.15))); }
     var msLeft = (TERM-t)*perDay;
     if(msLeft > 3600 || msLeft <= 0) return;
     var left = Math.max(1, Math.ceil(msLeft/1200)), box = $("countdown");
