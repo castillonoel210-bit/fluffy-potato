@@ -932,6 +932,7 @@ $("soundBtn").onclick = function(){
 };
 
 /* ---------- Step 0: pick a company ---------- */
+var modeSet = false, termSet = false; /* nothing is checked until the player taps it */
 function stepPick(){
   $("leaderCard").hidden = true;
   G = null; score(); lightWord(null); hideGreeks(); refreshLeaderboard();
@@ -943,24 +944,32 @@ function stepPick(){
     L('Pick how you want to play:</p>','Elige cómo quieres jugar:</p>')+
     '<p class="small center">'+L('<b>Rule:</b> 3 strikes and you’re out. A strike is ','<b>Regla:</b> 3 faltas y quedas fuera. Una falta es ')+(MODE==="trade" ? L('a losing trade.','una operación con pérdida.') : L('getting your shares called.','que te quiten las acciones.'))+'</p>'+
     L('<p class="hint">&#128071; 1. Tap a game mode</p><div class="strikes">','<p class="hint">&#128071; 1. Toca un modo de juego</p><div class="strikes">')+
-      '<button class="big-btn'+(MODE==="covered"?'':' ghost')+'" id="ccBtn">'+(MODE==="covered"?'&#10003; ':'')+L('COVERED CALLS','LLAMADAS CUBIERTAS')+'</button>'+
-      '<button class="big-btn'+(MODE==="trade"?'':' ghost')+'" id="trBtn">'+(MODE==="trade"?'&#10003; ':'')+L('TRADE CALLS','COMPRAR Y VENDER')+'</button></div>'+
-    (MODE==="trade" ? L('<p class="msg center">No shares here. <b>Buy to open</b> a call while the price moves, then <b>sell to close</b> it. Price up helps you. A call can lose all you paid.</p>','<p class="msg center">Aquí no hay acciones. <b>Compra para abrir</b> una llamada mientras el precio se mueve y luego <b>vende para cerrar</b>. Si sube, te conviene. Una llamada puede perder todo lo que pagaste.</p>') : '')+
+      '<button class="big-btn'+(modeSet&&MODE==="covered"?'':' ghost')+'" id="ccBtn">'+(modeSet&&MODE==="covered"?'&#10003; ':'')+L('COVERED CALLS','LLAMADAS CUBIERTAS')+'</button>'+
+      '<button class="big-btn'+(modeSet&&MODE==="trade"?'':' ghost')+'" id="trBtn">'+(modeSet&&MODE==="trade"?'&#10003; ':'')+L('TRADE CALLS','COMPRAR Y VENDER')+'</button></div>'+
+    (modeSet && MODE==="trade" ? L('<p class="msg center">No shares here. <b>Buy to open</b> a call while the price moves, then <b>sell to close</b> it. Price up helps you. A call can lose all you paid.</p>','<p class="msg center">Aquí no hay acciones. <b>Compra para abrir</b> una llamada mientras el precio se mueve y luego <b>vende para cerrar</b>. Si sube, te conviene. Una llamada puede perder todo lo que pagaste.</p>') : '')+
     L('<p class="hint">&#128071; 2. Tap weekly or monthly</p><div class="strikes">','<p class="hint">&#128071; 2. Toca semanal o mensual</p><div class="strikes">')+
-      '<button class="big-btn'+(TERM===5?'':' ghost')+'" id="wkBtn">'+(TERM===5?'&#10003; ':'')+L('WEEKLY CALLS','SEMANAL')+'</button>'+
-      '<button class="big-btn'+(TERM===21?'':' ghost')+'" id="moBtn">'+(TERM===21?'&#10003; ':'')+L('MONTHLY CALLS','MENSUAL')+'</button></div><p class="hint">'+L('&#128071; 3. Tap a company to start','&#128071; 3. Toca una empresa para empezar')+'</p>'+
+      '<button class="big-btn'+(termSet&&TERM===5?'':' ghost')+'" id="wkBtn">'+(termSet&&TERM===5?'&#10003; ':'')+L('WEEKLY CALLS','SEMANAL')+'</button>'+
+      '<button class="big-btn'+(termSet&&TERM===21?'':' ghost')+'" id="moBtn">'+(termSet&&TERM===21?'&#10003; ':'')+L('MONTHLY CALLS','MENSUAL')+'</button></div><p class="hint" id="pickWarn" role="alert" hidden></p><p class="hint">'+L('&#128071; 3. Tap a company to start','&#128071; 3. Toca una empresa para empezar')+'</p>'+
     '<div class="companies">'+ COMPANIES.filter(function(c){ starts[c.sym] = pickStart(c.sym); return starts[c.sym] !== null; }).map(function(c){
       var p0 = DATA.closes[c.sym][starts[c.sym]];
       return '<button class="company" data-sym="'+c.sym+'"><b>'+c.sym+'</b><span>'+c.name+'</span><span>'+L(c.what, WHAT_ES[c.sym] || c.what)+'</span>'+
         '<span>'+L('Starts at ','Empieza en ')+money2(p0)+(MODE==="trade" ? '' : L(' &middot; 100 shares = ',' &middot; 100 acciones = ')+money(p0*100))+'</span><span class="tap">'+L('Tap to play','Toca para jugar')+' &rsaquo;</span></button>';
     }).join("") +'</div>';
   Array.prototype.forEach.call(document.querySelectorAll(".company"), function(b){
-    b.onclick = function(){ var sym = b.getAttribute("data-sym"); if(MODE === "trade") newTrade(sym, starts[sym]); else newGame(sym, starts[sym]); };
+    b.onclick = function(){ var sym = b.getAttribute("data-sym");
+      if(!modeSet || !termSet){
+        var w = $("pickWarn"); w.hidden = false;
+        w.innerHTML = !modeSet ? L("&#9757; First tap a game mode (step 1)","&#9757; Primero toca un modo de juego (paso 1)") : L("&#9757; First tap weekly or monthly (step 2)","&#9757; Primero toca semanal o mensual (paso 2)");
+        $(!modeSet ? "ccBtn" : "wkBtn").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"center"});
+        return;
+      }
+      modeSet = termSet = false;
+      if(MODE === "trade") newTrade(sym, starts[sym]); else newGame(sym, starts[sym]); };
   });
-  $("ccBtn").onclick = function(){ MODE = "covered"; stepPick(); };
-  $("trBtn").onclick = function(){ MODE = "trade"; stepPick(); };
-  $("wkBtn").onclick = function(){ TERM = 5; stepPick(); };
-  $("moBtn").onclick = function(){ TERM = 21; stepPick(); };
+  $("ccBtn").onclick = function(){ MODE = "covered"; modeSet = true; stepPick(); };
+  $("trBtn").onclick = function(){ MODE = "trade"; modeSet = true; stepPick(); };
+  $("wkBtn").onclick = function(){ TERM = 5; termSet = true; stepPick(); };
+  $("moBtn").onclick = function(){ TERM = 21; termSet = true; stepPick(); };
 }
 
 /* ---------- Step 1: buy to open ---------- */
@@ -1479,6 +1488,7 @@ $("quitNo").onclick = closeAsk;
 $("restartBtn").onclick = function(){
   askQuit(L("Start over? This game will be lost.","¿Empezar de nuevo? Se perderá este juego."), L("YES, RESTART","SÍ, REINICIAR"), function(){
     if(G) G.anim++; /* stop any moving chart */
+    modeSet = termSet = false;
     stepPick(); /* back to the options: mode, weekly or monthly, company */
     $("stage").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
   });
