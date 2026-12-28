@@ -14,9 +14,11 @@
   collection "gameScores". If the live board cannot be reached, scores
   save on the player's own device so the file still works offline.
 -->
-<html lang="en">
+<html lang="en" translate="no" class="notranslate" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
@@ -1568,7 +1570,7 @@ function switchLang(){
 }
 $("langBtn").onclick = function(){
   if(!G || G.over){ switchLang(); return; }
-  askQuit(L("¿Cambiar a español? This game will start over.","Switch to English? Este juego empezará de nuevo."), L("YES / SÍ","YES / SÍ"), switchLang);
+  askQuit(L("Switch to Spanish? This game will start over.","¿Cambiar a inglés? Este juego empezará de nuevo."), L("YES, SWITCH","SÍ, CAMBIAR"), switchLang);
 };
 
 applyLang();
