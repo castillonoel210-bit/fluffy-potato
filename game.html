@@ -72,11 +72,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yellow);outline-off
 .score b.pop{animation:scorePop .45s ease}
 @keyframes scorePop{0%{transform:scale(1)}40%{transform:scale(1.28);color:var(--green)}100%{transform:scale(1)}}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-.word{background:rgba(0,0,0,.85);border:2px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.55;transition:opacity .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.word{background:rgba(0,0,0,.85);border:2px solid var(--line);border-radius:12px;padding:10px 12px;opacity:1;transition:opacity .25s ease,border-color .25s ease,box-shadow .25s ease,transform .25s ease}
 .word.on{border-color:var(--yellow);opacity:1;box-shadow:0 0 18px rgba(226,230,39,.4);transform:translateY(-2px)}
 .word b{font-family:Montserrat,Arial,sans-serif;color:var(--orange);display:block;font-size:.98rem}
 .word.on b{color:var(--yellow)}
-.word span{font-size:.86rem;color:#ddd}
+.word span{font-size:.9rem;color:#ddd}
+.word{display:flex;align-items:center;justify-content:center;text-align:center;border-color:#5a3418}
+.word em{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-style:normal;font-size:.82rem;color:var(--muted)}
+.word strong{display:block;font-family:Montserrat,Arial,sans-serif;font-size:1.3rem}
+.word-total{grid-column:1/-1;text-align:center;border:2px solid var(--green);border-radius:12px;padding:10px;font-weight:700}
 .companies{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .company{background:#111;border:2px solid var(--line);color:var(--white);border-radius:14px;padding:16px 10px;
   text-align:center;min-height:96px}
@@ -166,6 +170,50 @@ svg.chart .tip-halo{filter:drop-shadow(0 0 10px rgba(255,214,64,1));animation:do
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   html{scroll-behavior:auto}
 }
+.score .strikebox{grid-column:1/-1;border:3px solid var(--red);padding:12px}
+.score .strikebox span{font-size:.95rem;font-weight:800;color:#fff}
+.score .strikebox b{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.strikebox i{width:64px;height:64px;border-radius:50%;border:4px dashed #7a3030;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:1.5rem;color:#a06060}
+.strikebox i.hit{border-style:solid;border-color:#fff;background:var(--red);color:#fff;font-size:2.2rem;box-shadow:0 0 24px rgba(255,82,82,.9)}
+.strikebox i.new{animation:strikeSlam .7s cubic-bezier(.2,1.6,.4,1)}
+.score .strikebox.danger{box-shadow:0 0 22px rgba(255,82,82,.55)}
+@keyframes strikeSlam{0%{transform:scale(2.6) rotate(-25deg);opacity:0}100%{transform:scale(1);opacity:1}}
+.verdict.strikecall{font-size:2.8rem}
+.chart-wrap{border-radius:14px}
+.countdown{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
+  font-family:Montserrat,Arial,sans-serif;font-weight:900;font-size:5rem;color:#fff;text-shadow:0 0 18px #000,0 0 30px var(--orange)}
+.countdown small{font-size:1rem;letter-spacing:.12em;text-transform:uppercase}
+.countdown b{animation:countPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes countPop{0%{transform:scale(1.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.chain{margin-top:10px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.chain .hd,.chain button{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;text-align:center;align-items:center}
+.chain .hd{background:var(--orange);color:#000;font-weight:800;font-size:.8rem;text-transform:uppercase;padding:8px 0}
+.chain button{background:#0c0c0c;color:#fff;border-radius:0;border-top:1px solid var(--line);min-height:52px;padding:0;font-size:1rem}
+.chain button:hover{background:#1d1d05}
+.chain button.itm{background:#2a0d0d}
+.chain button b{color:var(--green)}
+.chain small{grid-column:1/-1;font:400 .76rem Arial,sans-serif;color:#bbb;padding:3px 8px 0;line-height:1.3}
+.chain button{padding:9px 0}
+.chain .now{background:var(--yellow);color:#000;font-weight:900;text-align:center;padding:6px}
+/* Anything tappable says so. */
+.tap{display:inline-block;background:var(--orange);color:#000;border-radius:20px;padding:6px 14px;font:800 .78rem Montserrat,Arial,sans-serif;text-transform:uppercase}
+.company{border:2px solid var(--orange);box-shadow:0 4px 0 #7a3200}
+.company span.tap{display:inline-block;color:#000;margin-top:8px}
+.hint{text-align:center;font:900 1.05rem Montserrat,Arial,sans-serif;color:var(--yellow);margin:16px 0 8px}
+.chain button .tap{grid-column:1/-1;justify-self:center;margin-top:6px}
+.chain button.sel{background:#2b2b04;box-shadow:inset 0 0 0 3px var(--yellow)}
+.chain button.sel .tap{background:var(--yellow)}
+.big-btn:not(.ghost):not(:disabled){animation:pulseBtn 1.4s ease-in-out infinite}
+@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:0 0 0 6px rgba(255,255,255,.28)}}
+/* The four steps only show where you are: flat, so they don't look like buttons. */
+.words{gap:4px}
+.words .word{background:none;border:0;border-bottom:4px solid var(--line);border-radius:0;box-shadow:none;transform:none;padding:6px 2px;opacity:.6}
+.words .word b{color:var(--muted);font-size:.82rem}
+.words .word.on{border-color:var(--yellow);box-shadow:none;transform:none;opacity:1}
+.words .word.on b{color:var(--yellow)}
+.quitbar{margin:18px 0 10px}
+.quitbar .big-btn{animation:none!important;margin-top:8px;width:100%}
 /* Leaderboard */
 .leader-row{display:grid;grid-template-columns:2.6rem 1fr auto;gap:4px 12px;align-items:center;
   padding:11px 10px;border:2px solid var(--line);border-radius:12px;margin:8px 0;background:rgba(0,0,0,.85)}
@@ -199,6 +247,7 @@ ul.plain{margin:8px 0;padding-left:20px}
 ul.plain li{margin:6px 0}
 @media(min-width:560px){.score{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:380px){.companies{grid-template-columns:1fr}.words{grid-template-columns:1fr}}
+#strikeBox[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -216,27 +265,21 @@ ul.plain li{margin:6px 0}
   <div><span>Shares</span><b id="sShares">0</b></div>
   <div><span>Premium kept</span><b id="sPrem">$0</b></div>
   <div><span>Week</span><b id="sWeek">—</b></div>
-  <div style="grid-column:1/-1"><span>Strikes</span><b id="sStrikes">0 of 3</b></div>
+  <div class="strikebox" id="strikeBox"><span>Strikes &mdash; 3 and you’re out</span><b id="sStrikes"></b></div>
 </div>
 
 <div class="words" aria-label="The four orders">
-  <div class="word" id="w-buy-open"><b>1. Buy to open</b><span>You buy. Now you own it.</span></div>
-  <div class="word" id="w-sell-open"><b>2. Sell to open</b><span>You sell a call. Cash lands in your hand now.</span></div>
-  <div class="word" id="w-buy-close"><b>3. Buy to close</b><span>You buy your call back. The deal is done, shares are safe.</span></div>
-  <div class="word" id="w-sell-close"><b>4. Sell to close</b><span>You sell what you own. Cash back in your hand.</span></div>
+  <div class="word" id="w-buy-open"><b>1. Buy to open</b></div>
+  <div class="word" id="w-sell-open"><b>2. Sell to open</b></div>
+  <div class="word" id="w-buy-close"><b>3. Buy to close</b></div>
+  <div class="word" id="w-sell-close"><b>4. Sell to close</b></div>
 </div>
 
 <section class="card yellow" id="stage" aria-live="polite"></section>
 
-<section class="card" id="leaderCard" aria-label="Leaderboard">
+<section class="card" id="leaderCard" aria-label="Leaderboard" hidden>
   <h2>Top 10 players</h2>
   <p class="small" id="leaderNote">Best final money wins. Finish a game and post your score.</p>
-  <div class="post-box">
-    <label for="boardName">Your name</label>
-    <input id="boardName" type="text" maxlength="12" autocomplete="nickname" placeholder="Type your name here">
-    <button type="button" class="big-btn green" id="cashOut">END GAME &amp; POST MY SCORE</button>
-    <p class="post-status" id="boardStatus" aria-live="polite">Your name is saved for your score.</p>
-  </div>
   <div id="leaderList"><div class="leader-empty">Loading scores&hellip;</div></div>
 </section>
 
@@ -265,6 +308,16 @@ ul.plain li{margin:6px 0}
   Real covered calls can lose money.</p>
 </section>
 
+<div class="quitbar" id="quitBar">
+  <button class="big-btn" id="restartBtn">&#8635; Restart game</button>
+  <button class="big-btn ghost" id="exitBtn">&#10005; Exit game</button>
+</div>
+<div class="quitbar" id="quitAsk" hidden>
+  <p class="hint" id="quitText"></p>
+  <button class="big-btn" id="quitYes"></button>
+  <button class="big-btn ghost" id="quitNo">CANCEL</button>
+</div>
+
 <div class="fontbar" aria-label="Text size">
   <button id="fontDown" aria-label="Make text smaller">A&minus;</button>
   <span>Text size</span>
@@ -292,6 +345,7 @@ var RATE = 0.04;           /* game interest rate, 4% */
 var START_CASH = 5000, MAX_STRIKES = 3;
 /* Is there a full week of 2025 prices after the current one? */
 function hasNextWeek(){ return G.idx + 2*TERM <= DATA.closes[G.sym].length - 1; }
+var MODE = "covered"; /* or "trade": buy to open and sell to close calls */
 var TERM = 5; /* trading days per call: 5 weekly, 21 monthly */
 function halfDay(){ return Math.floor(TERM*0.6); }
 function per(){ return TERM === 5 ? "Week" : "Month"; }
@@ -347,7 +401,7 @@ function pickStart(sym){
 }
 function newGame(sym, idx){
   G = { sym:sym, idx:idx, cash:START_CASH, shares:0,
-        costPer:0, week:1, premKept:0, called:0, kept:0, call:null, sel:null, day:0, iv:0, anim:0 };
+        costPer:0, week:1, premKept:0, called:0, kept:0, call:null, sel:null, day:0, iv:0, anim:G ? G.anim+1 : 0 };
   stepBuyOpen();
 }
 function price(){ return DATA.closes[G.sym][G.idx + (G.day||0)]; }
@@ -361,7 +415,25 @@ function score(){
   $("sPrem").textContent = money(G ? G.premKept : 0);
   $("sWeek").textContent = G ? G.week : "—";
   $("sWeek").previousElementSibling.textContent = per();
-  $("sStrikes").textContent = (G ? G.called : 0) + " of " + MAX_STRIKES;
+  drawStrikes(G ? G.called : 0);
+  $("strikeBox").hidden = !G; /* only during a game */
+  var trade = MODE === "trade";
+  $("sShares").previousElementSibling.textContent = trade ? "Calls held" : "Shares";
+  $("sPrem").previousElementSibling.textContent = trade ? "Trade profit" : "Premium kept";
+  if(trade){
+    $("sShares").textContent = G && G.opt ? "1" : "0";
+    $("sPrem").textContent = money(G ? G.pl : 0);
+  }
+}
+var shownStrikes = -1;
+function drawStrikes(n){
+  if(n === shownStrikes) return;
+  var h = "", i;
+  for(i=1; i<=MAX_STRIKES; i++) h += '<i class="'+(i<=n ? "hit"+(i===n?" new":"") : "")+'">'+(i<=n?"✕":i)+'</i>';
+  $("sStrikes").innerHTML = h;
+  $("sStrikes").setAttribute("aria-label", n+" of "+MAX_STRIKES+" strikes");
+  $("strikeBox").classList.toggle("danger", n > 0);
+  shownStrikes = n;
 }
 function lightWord(id){
   ["w-buy-open","w-sell-open","w-buy-close","w-sell-close"].forEach(function(w){
@@ -421,7 +493,7 @@ function chartSVG(strike, dayFloat){
     var sy = gm.Y(strike);
     s += '<line class="strike-line" x1="'+CH.L+'" x2="'+(CH.W-CH.R)+'" y1="'+sy+'" y2="'+sy+'" stroke="#ff5252" stroke-width="2.5" stroke-dasharray="8 6" stroke-linecap="round"/>';
     s += '<rect x="'+(CH.L+2)+'" y="'+(sy-32)+'" width="330" height="25" rx="12" fill="rgba(60,0,0,.88)" stroke="#ff5252" stroke-width="1"/>';
-    s += '<text x="'+(CH.L+16)+'" y="'+(sy-14)+'" fill="#ffb3b3" font-size="15" font-weight="700">Strike '+money2(strike)+' — stay under this line</text>';
+    s += '<text x="'+(CH.L+16)+'" y="'+(sy-14)+'" fill="#ffb3b3" font-size="15" font-weight="700">Strike '+money2(strike)+(MODE === "trade" ? ' — you want it above' : ' — stay under this line')+'</text>';
   }
   s += '<path id="pricePath" class="price-path" d="'+pth.line+'" fill="none" stroke="#ffd640" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
   s += '<circle id="tipHalo" class="tip-halo" cx="'+pth.tipX+'" cy="'+pth.tipY+'" r="11" fill="'+(over?"rgba(255,82,82,.45)":"rgba(255,214,64,.45)")+'"/>';
@@ -514,6 +586,27 @@ function escapeHtml(s){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
   });
 }
+/* Profanity check. Catches number/symbol swaps and spaced-out letters.
+   Short words only match a whole word, so names like "Cass" are fine. */
+var BAD_ANY = ["fuck","fuk","shit","bitch","cunt","nigg","fagg","whore","slut","pussy","penis","vagina",
+  "asshole","bastard","dildo","retard","porn","puta","puto","pendej","mierda","verga","chinga","cabron","culero"];
+var BAD_WORD = ["ass","azz","dick","cock","cum","fag","tit","tits","sex","nazi","kkk","hoe","wtf","stfu","rape","culo"];
+function isProfane(name){
+  var map = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i"};
+  var t = String(name).toLowerCase().replace(/[013457 8@$!]/g, function(c){ return map[c] || c; });
+  var joined = t.replace(/[^a-z]/g,""), squeezed = joined.replace(/(.)\1+/g,"$1");
+  if(BAD_ANY.some(function(w){ return joined.indexOf(w) > -1 || (w.indexOf("gg") < 0 && squeezed.indexOf(w) > -1); })) return true;
+  return t.split(/[^a-z]+/).concat(joined).some(function(w){ return BAD_WORD.indexOf(w) > -1; });
+}
+/* One spot per name: keeps the first (highest) score of each. */
+function bestPerName(list){
+  var seen = Object.create(null);
+  return list.filter(function(e){
+    var key = e.name.trim().toLowerCase();
+    if(seen[key] || isProfane(key)) return false;
+    seen[key] = true; return true;
+  });
+}
 function cleanScores(list){
   var seen = {};
   return (list || []).filter(function(e){
@@ -532,7 +625,7 @@ function cleanScores(list){
       round:+e.round || 1, createdAt:+e.createdAt || 0 };
   }).sort(function(a,b){
     return b.total - a.total || (b.premium||0) - (a.premium||0) || a.createdAt - b.createdAt;
-  }).slice(0,10);
+  });
 }
 function loadLocalScores(){
   try{
@@ -574,7 +667,7 @@ function ensureFirestore(){
   return firestorePromise;
 }
 function renderLeaderboard(scores, note){
-  var list = cleanScores(scores), youId = G && G.postedId;
+  var list = bestPerName(cleanScores(scores)).slice(0,10), youId = G && G.postedId;
   $("leaderNote").textContent = note;
   if(!list.length){
     $("leaderList").innerHTML = '<div class="leader-empty">No scores yet. '+
@@ -589,7 +682,7 @@ function renderLeaderboard(scores, note){
       '<div class="leader-total">'+money(e.total)+'</div>'+
       '<div class="leader-detail">'+escapeHtml(e.sym)+
       (e.premium == null ? '' : ' &middot; premium kept '+money(e.premium))+
-      ' &middot; '+(String(e.mode).toLowerCase()==="monthly"?"Monthly":"Weekly")+' &middot; '+e.round+' rounds</div></div>';
+      ' &middot; '+(String(e.mode).toLowerCase()==="monthly"?"Monthly":"Weekly")+' &middot; '+e.round+(e.round === 1 ? ' round' : ' rounds')+'</div></div>';
   }).join("");
 }
 function refreshLeaderboard(){
@@ -600,7 +693,7 @@ function refreshLeaderboard(){
   }
   return ensureFirestore().then(function(db){
     if(!db){ renderLeaderboard(loadLocalScores(), localNote()); return null; }
-    return db.collection("gameScores").orderBy("total","desc").limit(10).get()
+    return db.collection("gameScores").orderBy("total","desc").limit(300).get()
       .then(function(snap){
         var scores = [];
         snap.forEach(function(doc){
@@ -626,6 +719,7 @@ function checkName(raw){
   if(name.length > 12) return {error:"Keep it to 12 characters or less."};
   if(/https?:|www\.|\.(com|net|org|io|gg|xyz)\b|@|<|>/i.test(name))
     return {error:"No links or emails in your name. Just a nickname."};
+  if(isProfane(name)) return {error:"Keep it clean. Pick a different name."};
   if(!/[a-z0-9]/i.test(name)) return {error:"Use at least one letter or number."};
   return {name:name};
 }
@@ -698,6 +792,18 @@ function popScore(id){
   el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
 }
 
+/* Gold far from the strike, red as the price closes in. 0 = safe, 1 = at or over. */
+function dangerGlow(p, strike){
+  var d = strike ? Math.max(0, Math.min(1, 1 - (strike-p)/(strike*0.08))) : 0;
+  var rgb = "255," + Math.round(214 - 150*d) + "," + Math.round(64 + 10*d);
+  var line = $("pricePath"), svg = line && line.ownerSVGElement;
+  if(!svg) return;
+  line.style.stroke = "rgb("+rgb+")";
+  line.style.filter = "drop-shadow(0 0 "+(5+5*d)+"px rgb("+rgb+"))";
+  Array.prototype.forEach.call(svg.querySelectorAll("#areaFill stop"), function(st){ st.setAttribute("stop-color", "rgb("+rgb+")"); });
+  svg.parentNode.style.boxShadow = d ? "0 0 "+Math.round(36*d)+"px rgba(255,40,40,"+(0.85*d).toFixed(2)+")" : "none";
+}
+
 /* ---------- Casino sounds, made in the browser (no sound files) ----------
    Browsers block sound until the player taps something, so the sound
    engine starts on the first tap. Sound button turns it all off. */
@@ -754,24 +860,32 @@ $("soundBtn").onclick = function(){
 
 /* ---------- Step 0: pick a company ---------- */
 function stepPick(){
+  $("leaderCard").hidden = true;
   G = null; score(); lightWord(null); hideGreeks(); refreshLeaderboard();
   var starts = {};
   $("stage").innerHTML =
     '<h2>Pick a real company</h2>'+
     '<p class="msg">You get <b>$5,000</b> of play money. The game drops you on a random day in 2025. '+
     'You will not know what happens next — just like real life. '+
-    'One call covers 100 shares, so every company here fits your $5,000:</p>'+
-    '<div class="strikes">'+
-      '<button class="big-btn'+(TERM===5?'':' ghost')+'" id="wkBtn">WEEKLY CALLS</button>'+
-      '<button class="big-btn'+(TERM===21?'':' ghost')+'" id="moBtn">MONTHLY CALLS</button></div>'+
+    'Pick how you want to play:</p>'+
+    '<p class="small center"><b>Rule:</b> 3 strikes and you’re out. A strike is '+(MODE==="trade" ? 'a losing trade.' : 'getting your shares called.')+'</p>'+
+    '<p class="hint">&#128071; 1. Tap a game mode</p><div class="strikes">'+
+      '<button class="big-btn'+(MODE==="covered"?'':' ghost')+'" id="ccBtn">'+(MODE==="covered"?'&#10003; ':'')+'COVERED CALLS</button>'+
+      '<button class="big-btn'+(MODE==="trade"?'':' ghost')+'" id="trBtn">'+(MODE==="trade"?'&#10003; ':'')+'TRADE CALLS</button></div>'+
+    (MODE==="trade" ? '<p class="msg center">No shares here. <b>Buy to open</b> a call while the price moves, then <b>sell to close</b> it. Price up helps you. A call can lose all you paid.</p>' : '')+
+    '<p class="hint">&#128071; 2. Tap weekly or monthly</p><div class="strikes">'+
+      '<button class="big-btn'+(TERM===5?'':' ghost')+'" id="wkBtn">'+(TERM===5?'&#10003; ':'')+'WEEKLY CALLS</button>'+
+      '<button class="big-btn'+(TERM===21?'':' ghost')+'" id="moBtn">'+(TERM===21?'&#10003; ':'')+'MONTHLY CALLS</button></div><p class="hint">&#128071; 3. Tap a company to start</p>'+
     '<div class="companies">'+ COMPANIES.filter(function(c){ starts[c.sym] = pickStart(c.sym); return starts[c.sym] !== null; }).map(function(c){
       var p0 = DATA.closes[c.sym][starts[c.sym]];
       return '<button class="company" data-sym="'+c.sym+'"><b>'+c.sym+'</b><span>'+c.name+'</span><span>'+c.what+'</span>'+
-        '<span>Starts at '+money2(p0)+' &middot; 100 shares = '+money(p0*100)+'</span></button>';
+        '<span>Starts at '+money2(p0)+(MODE==="trade" ? '' : ' &middot; 100 shares = '+money(p0*100))+'</span><span class="tap">Tap to play &rsaquo;</span></button>';
     }).join("") +'</div>';
   Array.prototype.forEach.call(document.querySelectorAll(".company"), function(b){
-    b.onclick = function(){ var sym = b.getAttribute("data-sym"); newGame(sym, starts[sym]); };
+    b.onclick = function(){ var sym = b.getAttribute("data-sym"); if(MODE === "trade") newTrade(sym, starts[sym]); else newGame(sym, starts[sym]); };
   });
+  $("ccBtn").onclick = function(){ MODE = "covered"; stepPick(); };
+  $("trBtn").onclick = function(){ MODE = "trade"; stepPick(); };
   $("wkBtn").onclick = function(){ TERM = 5; stepPick(); };
   $("moBtn").onclick = function(){ TERM = 21; stepPick(); };
 }
@@ -815,39 +929,49 @@ function strikeChoices(){
   G.iv = iv;
   return out;
 }
+/* One plain line under each strike. */
+function explain(c, p){
+  var total = (c.strike - G.costPer + c.prem)*100;
+  var risk = c.strike <= p ? "Under today\'s price, so likely called." : c.delta >= 0.35 ? "Bigger pay, bigger chance of being called." :
+    c.delta >= 0.15 ? "Middle ground: fair pay, safer shares." : "Small pay, shares most likely stay yours.";
+  return risk + " If called you " + (total >= 0 ? "make " : "lose ") + money(Math.abs(total)) + ".";
+}
 function stepSellOpen(){
-  G.day = 0; score(); lightWord("w-sell-open");
-  var p = price(), choices = strikeChoices();
-  $("stage").innerHTML =
-    '<h2>'+per()+' '+G.week+': Sell to open</h2>' + priceLine() + '<div id="chartBox">' + chartSVG(null) + '</div>' +
-    '<p class="msg">You own 100 shares (your cost: <b>'+money2(G.costPer)+' a share</b>). '+
-    '<b>Sell to open</b> a call: someone pays you cash now. In trade, if '+G.sym+
-    ' ends on '+lastDay().toLowerCase()+' <b>above your strike</b>, they take your shares at the strike price. '+
-    '<b>Tap a strike and you are in</b> — the premium lands in your hand and the clock starts moving:</p>'+
-    '<div class="strikes" id="strikes"></div>';
-  var box = $("strikes");
-  choices.forEach(function(c, i){
-    var b = document.createElement("button");
-    b.className = "strike";
-    var profitCalled = (c.strike - G.costPer + c.prem)*100;
-    b.innerHTML =
-      '<span class="top"><span class="name">'+c.name+'</span><span class="prem">+'+premMoney(c.prem*100)+'</span></span>'+
-      '<p>Strike <b>'+money2(c.strike)+'</b> &middot; premium '+money2(c.prem)+' a share, paid to you now.</p>'+
-      '<p class="odds">Delta '+c.delta.toFixed(2)+' — '+pct(c.delta)+' chance you get called. That is what Delta means.</p>'+
-      '<div class="bar"><i style="width:'+Math.round((1-c.delta)*100)+'%"></i></div>'+
-      '<div class="bar-labels"><span>'+pct(1-c.delta)+' keep shares + money</span><span>'+pct(c.delta)+' get called</span></div>'+
-      '<p>If called, your total profit is <b class="'+(profitCalled>=0?"good":"bad")+'">'+money(profitCalled)+'</b>. '+
-      'Break-even: '+money2(G.costPer - c.prem)+' a share.</p>';
-    b.onclick = function(){
-      G.sel = c;
-      G.call = {strike:c.strike, prem:c.prem, closed:false};
-      G.cash += c.prem*100; G.premKept += c.prem*100; score();
-      floatMoney("+"+premMoney(c.prem*100)+" premium"); popScore("sCash"); popScore("sPrem"); coinDing(false);
-      runWeek(0, halfDay()); /* straight to the moving line; Greeks show under it */
-    };
-    box.appendChild(b);
+  G.day = 0; score(); lightWord("w-sell-open"); hideGreeks();
+  var p = price(); strikeChoices(); /* sets G.iv */
+  var step = p < 10 ? 0.5 : (p < 80 ? 1 : 5), first = Math.floor(p/step)*step, rows = "", placed = false, list = [];
+  for(var i=0;i<5;i++){ var k = first + i*step, g = greeks(p,k,TERM/252,G.iv); list.push({strike:k, prem:g.price, delta:g.delta, theta:g.thetaDay}); }
+  list.forEach(function(c,n){
+    if(!placed && c.strike > p){ rows += '<div class="now">'+G.sym+' is at '+money2(p)+'</div>'; placed = true; }
+    rows += '<button class="'+(c.strike<=p?"itm":"")+'" data-n="'+n+'"><span>'+money2(c.strike)+'</span><b>'+money(c.prem*100)+'</b><span>'+pct(c.delta)+'</span><small>'+explain(c, p)+'</small><span class="tap">Tap to choose</span></button>';
   });
-  hideGreeks();
+  $("stage").innerHTML = '<h2>'+per()+' '+G.week+': Sell to open</h2>' + priceLine() +
+    '<p class="msg center">Calls expiring '+dateAt(G.idx+TERM)+'. </p><p class="hint">&#128071; 1. Tap a strike below</p>'+
+    '<div class="chain"><div class="hd"><span>Strike</span><span>You get</span><span>Called</span></div>'+rows+'</div>'+
+    '<p class="hint">2. Then confirm</p><button class="big-btn green" id="sellBtn" disabled>Choose a strike first</button>'+
+    '<p class="small">Red rows are already below the stock price, so you would likely be called.</p>' + chartSVG(null);
+  var chosen = null, rowEls = document.querySelectorAll(".chain button");
+  Array.prototype.forEach.call(rowEls, function(row){
+    row.setAttribute("aria-pressed", "false");
+    row.onclick = function(){
+      chosen = list[+row.getAttribute("data-n")];
+      Array.prototype.forEach.call(rowEls, function(o){
+        var on = o === row;
+        o.classList.toggle("sel", on); o.setAttribute("aria-pressed", String(on));
+        o.querySelector(".tap").textContent = on ? "\u2713 Chosen" : "Tap to choose";
+      });
+      var btn = $("sellBtn"); btn.disabled = false;
+      btn.textContent = "SELL THE " + money2(chosen.strike) + " CALL \u2014 get " + premMoney(chosen.prem*100);
+      btn.scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"nearest"});
+    };
+  });
+  $("sellBtn").onclick = function(){
+    var c = chosen; if(!c) return;
+    G.sel = c; G.call = {strike:c.strike, prem:c.prem, closed:false};
+    G.cash += c.prem*100; G.premKept += c.prem*100; score();
+    floatMoney("+"+premMoney(c.prem*100)+" premium"); coinDing(false);
+    runWeek(0, halfDay());
+  };
 }
 
 /* ---------- Step 3: the week flies by, line alive; buy to close halfway ---------- */
@@ -877,9 +1001,23 @@ function runWeek(fromDay, toDay){
   var perDay = REDUCED ? 70 : (TERM === 5 ? 1200 : 420); /* one trading day, drawn live */
   var start = null, lastSpark = 0, lastTick = 0, lastWhole = fromDay;
   function frame(now){
-    if(token !== G.anim) return; /* a new screen took over */
+    if(!G || token !== G.anim) return; /* a new screen took over */
     if(start === null) start = now;
-    var t = Math.min(toDay, fromDay + (now-start)/perDay);
+    var finale = toDay === TERM && !REDUCED;
+    var el = now - start, lead = (toDay - 1 - fromDay)*perDay, lastLen = 3600;
+    var t = Math.min(toDay, finale && el > lead ? toDay - 1 + (el-lead)/lastLen : fromDay + el/perDay);
+    if(finale && el > lead){
+      var left = Math.max(1, 3 - Math.floor((el-lead)/(lastLen/3))), box = $("countdown");
+      if(!box){
+        box = document.createElement("div"); box.id = "countdown"; box.className = "countdown";
+        $("pricePath").ownerSVGElement.parentNode.appendChild(box);
+      }
+      if(box.getAttribute("data-n") !== String(left)){
+        box.setAttribute("data-n", left);
+        box.innerHTML = "<small>Expiring</small><b>"+left+"</b>";
+        tone(520 + (3-left)*180, 0, 0.18, "square", 0.3);
+      }
+    }
     var seg = Math.floor(t), frac = t - seg;
     var eased = seg + (0.5 - 0.5*Math.cos(Math.PI*Math.min(frac,1))); /* ease each day */
     if(t >= toDay) eased = toDay;
@@ -899,6 +1037,7 @@ function runWeek(fromDay, toDay){
     dot.setAttribute("cx", pth.tipX); dot.setAttribute("cy", pth.tipY);
     dot.setAttribute("fill", over ? "#ff5252" : "#fff6c9");
     dot.setAttribute("stroke", over ? "#ff5252" : "#ffd640");
+    dangerGlow(p, strike);
     var shownDay = Math.max(1, Math.ceil(eased));
     $("dayLabel").innerHTML = 'Day '+shownDay+' of '+TERM + (strike ?
       ' &middot; your strike is <b>'+money2(strike)+'</b>. ' +
@@ -913,6 +1052,7 @@ function runWeek(fromDay, toDay){
     }
     if(t < toDay){ requestAnimationFrame(frame); return; }
     G.day = toDay;
+    if($("countdown")) $("countdown").remove();
     if(toDay === halfDay() && strike) stepBuyClose();
     else endWeek();
   }
@@ -949,7 +1089,7 @@ function endWeek(){
   if(call && !call.closed && p > call.strike){
     var profit = (call.strike - G.costPer + call.prem)*100;
     G.cash += call.strike*100; G.shares = 0; G.called++;
-    html += '<div class="verdict bad">You got called!</div>'+
+    html += '<div class="verdict bad strikecall">Strike '+G.called+'!</div><div class="verdict bad">You got called</div>'+
       '<p class="msg center">'+G.sym+' ended at '+money2(p)+', over your '+money2(call.strike)+
       ' strike. Your 100 shares were sold at '+money2(call.strike)+'.</p>'+
       '<div class="rows">'+
@@ -961,11 +1101,10 @@ function endWeek(){
     if(G.called >= MAX_STRIKES || !hasNextWeek()){ finish(html); }
     else {
       $("stage").innerHTML = html +
-        '<p class="msg center"><b>Strike '+G.called+' of '+MAX_STRIKES+'.</b></p>' +
         nextBtn("Next "+per().toLowerCase()+" — buy to open again");
       wireNext();
     }
-    redFlashShake(); floatMoney("Called away!", true); sadBuzz();
+    redFlashShake(); floatMoney("Strike "+G.called+" of "+MAX_STRIKES, true); sadBuzz();
     return;
   }
   G.kept++;
@@ -1001,6 +1140,7 @@ function wireNext(){
   };
 }
 function finish(prefix, reason){
+  $("leaderCard").hidden = false;
   G.over = true; G.anim++; hideGreeks();
   score(); lightWord("w-sell-close");
   var p = price(), shareVal = G.shares ? p*100 : 0, total = G.cash + shareVal;
@@ -1093,6 +1233,170 @@ function finish(prefix, reason){
   }, 60);
 }
 
+/* ---------- Trade Calls mode: buy to open, sell to close, on a moving price ---------- */
+function newTrade(sym, idx){
+  G = { sym:sym, idx:idx, cash:START_CASH, shares:0, week:1, called:0, day:0, iv:0, anim:G ? G.anim+1 : 0,
+        premKept:0, pl:0, wins:0, opt:null };
+  tradeRound();
+}
+/* What one call (100 shares) is worth at this moment. */
+function callValue(dayFloat){
+  var S = priceAt(dayFloat), left = TERM - dayFloat;
+  return 100 * (left <= 0 ? Math.max(0, S - G.strike) : greeks(S, G.strike, left/252, G.iv).price);
+}
+function tradeRound(){
+  var p = DATA.closes[G.sym][G.idx], step = p < 10 ? 0.5 : (p < 80 ? 1 : 5);
+  G.day = 0; G.opt = null; G.iv = ivAt(G.sym, G.idx); G.strike = Math.round(p/step)*step;
+  var t = 0, running = false, asking = false, last = null, over = false;
+  var perDay = TERM === 5 ? 6000 : 2000, token = ++G.anim; /* slow, so there is time to close */
+  var lastSpark = 0, lastTick = 0;
+  /* same day-by-day flow as the covered call chart */
+  function at(){ var seg = Math.floor(t); return t >= TERM ? TERM : seg + 0.5 - 0.5*Math.cos(Math.PI*(t-seg)); }
+  score(); hideGreeks(); lightWord("w-buy-open");
+  $("stage").innerHTML =
+    '<h2>'+per()+' '+G.week+': trade the '+money2(G.strike)+' call</h2>' + priceLine(0) + chartSVG(G.strike, 0) +
+    '<p class="msg center" id="dayLabel"></p><div class="rows" id="tradeRows"></div><div id="tradeArea"></div>';
+  $("stage").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
+  var gm = chartGeom(G.strike);
+  function draw(){
+    var d = at(), pth = chartPaths(gm, d), px = pth.tipPrice, v = callValue(d);
+    var prev = DATA.closes[G.sym][G.idx + Math.ceil(d) - 1];
+    $("livePrice").textContent = money2(px);
+    $("liveSub").innerHTML = subText(px, px-prev);
+    $("liveDate").innerHTML = dateAt(G.idx + Math.round(d)) + ' &middot; real closing prices';
+    $("pricePath").setAttribute("d", pth.line); $("areaPath").setAttribute("d", pth.area);
+    glow(px);
+    ["tipHalo","tipDot"].forEach(function(id){ $(id).setAttribute("cx", pth.tipX); $(id).setAttribute("cy", pth.tipY); });
+    $("dayLabel").innerHTML = t === 0 ? 'Clock is stopped. It starts when you buy.' :
+      'Day '+Math.max(1,Math.ceil(t))+' of '+TERM+(running && !asking ? '' : ' &middot; <b>paused</b>');
+    var diff = G.opt ? v - G.opt.cost : 0;
+    $("tradeRows").innerHTML = '<div><span>Call price now</span><b>'+money(v)+'</b></div>' + (G.opt ?
+      '<div><span>You paid</span><b>'+money(G.opt.cost)+'</b></div>'+
+      '<div><span>If you sell now</span><b class="'+(diff>=0?"good":"bad")+'">'+(diff>=0?"+":"")+money(diff)+'</b></div>' : '');
+    if($("orderBtn")) $("orderBtn").textContent = (G.opt ? "SELL TO CLOSE — get " : "BUY TO OPEN — pay ") + money(v);
+  }
+  /* gold below the strike, turning green as the price climbs to it and past it */
+  function glow(px){
+    var g = Math.max(0, Math.min(1, 1 - (G.strike-px)/(G.strike*0.08)));
+    var rgb = Math.round(255-209*g)+","+Math.round(214-10*g)+","+Math.round(64+49*g);
+    var line = $("pricePath"), svg = line.ownerSVGElement;
+    line.style.stroke = "rgb("+rgb+")";
+    line.style.filter = "drop-shadow(0 0 "+(5+5*g)+"px rgb("+rgb+"))";
+    Array.prototype.forEach.call(svg.querySelectorAll("#areaFill stop"), function(st){ st.setAttribute("stop-color", "rgb("+rgb+")"); });
+    svg.parentNode.style.boxShadow = g ? "0 0 "+Math.round(36*g)+"px rgba(46,204,113,"+(0.8*g).toFixed(2)+")" : "none";
+  }
+  /* sparkles, close-to-strike ticks and the 3-2-1 finish */
+  function effects(now){
+    var d = at(), pth = chartPaths(gm, d);
+    if(!REDUCED && now-lastSpark > 55){ lastSpark = now; sparkle(pth.tipX, pth.tipY); if(Math.random()<0.6) sparkle(pth.tipX, pth.tipY); }
+    var gap = (G.strike - pth.tipPrice)/G.strike;
+    if(Math.abs(gap) < 0.04 && now-lastTick > 600){ lastTick = now; strikeTick(Math.max(0, 1-Math.abs(gap)/0.04)); }
+    var msLeft = (TERM-t)*perDay;
+    if(msLeft > 3600 || msLeft <= 0) return;
+    var left = Math.max(1, Math.ceil(msLeft/1200)), box = $("countdown");
+    if(!box){
+      box = document.createElement("div"); box.id = "countdown"; box.className = "countdown";
+      $("pricePath").ownerSVGElement.parentNode.appendChild(box);
+    }
+    if(box.getAttribute("data-n") !== String(left)){
+      box.setAttribute("data-n", left);
+      box.innerHTML = "<small>Expiring</small><b>"+left+"</b>";
+      tone(520 + (3-left)*180, 0, 0.18, "square", 0.3);
+    }
+  }
+  function buttons(){
+    $("tradeArea").innerHTML =
+      '<button class="big-btn green" id="orderBtn"></button>'+
+      '<button class="big-btn ghost" id="clockBtn">'+(running ? "&#10074;&#10074; PAUSE" : "&#9654; "+(t ? "KEEP GOING" : "START THE CLOCK"))+'</button>';
+    $("clockBtn").onclick = function(){ running = !running; buttons(); };
+    $("orderBtn").onclick = confirmOrder;
+    draw();
+  }
+  /* Two steps: the price freezes while you decide. */
+  function confirmOrder(){
+    asking = true;
+    var v = Math.round(callValue(at())), selling = !!G.opt;
+    if(!selling && v > G.cash) v = null;
+    if(!selling && (v === null || v < 1)){ asking = false; floatMoney(v === null ? "Not enough cash" : "Call is worth nothing", true); return; }
+    $("tradeArea").innerHTML = '<p class="hint">Price is paused. Are you sure?</p>'+
+      '<button class="big-btn green" id="yesBtn">CONFIRM: '+(selling?"SELL for ":"BUY for ")+money(v)+'</button>'+
+      '<button class="big-btn ghost" id="noBtn">CANCEL</button>';
+    draw();
+    $("noBtn").onclick = function(){ asking = false; buttons(); };
+    $("yesBtn").onclick = function(){
+      asking = false;
+      if(selling) close(v);
+      else { G.cash -= v; G.opt = {cost:v}; running = true; /* buying starts the clock */ lightWord("w-sell-close"); coinDing(false); }
+      score();
+      if(G.called >= MAX_STRIKES) return tradeOver("3 strikes");
+      buttons();
+    };
+  }
+  function close(v){
+    var diff = v - G.opt.cost;
+    G.cash += v; G.pl += diff; G.opt = null; lightWord("w-buy-open");
+    if(diff >= 0){ G.wins++; floatMoney("+"+money(diff)); coinDing(true); }
+    else { G.called++; floatMoney("Strike "+G.called+": "+money(diff), true); redFlashShake(); sadBuzz(); }
+  }
+  function expire(){
+    over = true;
+    var v = Math.round(callValue(TERM)), held = G.opt, note = "";
+    if(held){
+      note = '<p class="msg center">Time ran out, so your call was sold at its last value, <b>'+money(v)+'</b>. You paid '+money(held.cost)+'.</p>';
+      close(v);
+    }
+    score(); draw();
+    if(G.called >= MAX_STRIKES) return tradeOver("3 strikes", note);
+    if(!hasNextWeek()) return tradeOver("2025 prices ran out", note);
+    $("tradeRows").innerHTML = "";
+    $("tradeArea").innerHTML = note + nextBtn("Next "+per().toLowerCase()+" &rsaquo;");
+    $("nextBtn").onclick = function(){ G.idx += TERM; G.week++; tradeRound(); };
+  }
+  function frame(now){
+    if(!G || token !== G.anim) return;
+    var dt = last === null ? 0 : Math.min(now - last, 100); last = now;
+    if(running && !asking && !over){
+      t = Math.min(TERM, t + dt/perDay); draw(); effects(now);
+      if(t >= TERM){ if($("countdown")) $("countdown").remove(); return expire(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  buttons();
+  requestAnimationFrame(frame);
+}
+function tradeOver(reason, note){
+  G.anim++; lightWord("w-sell-close");
+  var profit = G.cash - START_CASH + (G.opt ? G.opt.cost : 0);
+  $("stage").innerHTML = (note || "") + '<h2>Game over — '+reason+'</h2><div class="rows">'+
+    '<div><span>Total money</span><b>'+money(START_CASH+profit)+'</b></div>'+
+    '<div><span>Profit</span><b class="'+(profit>=0?"good":"bad")+'">'+money(profit)+'</b></div>'+
+    '<div><span>Winning trades</span><b>'+G.wins+'</b></div>'+
+    '<div><span>Losing trades</span><b>'+G.called+'</b></div></div>'+
+    '<button class="big-btn" id="againBtn">PLAY AGAIN</button>';
+  $("againBtn").onclick = stepPick;
+  $("stage").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
+}
+
+/* Restart or exit, at the bottom of the page. Both ask first. */
+function askQuit(text, yes, go){
+  $("quitBar").hidden = true; $("quitAsk").hidden = false;
+  $("quitText").textContent = text; $("quitYes").textContent = yes;
+  $("quitYes").onclick = function(){ closeAsk(); go(); };
+  $("quitAsk").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"nearest"});
+}
+function closeAsk(){ $("quitAsk").hidden = true; $("quitBar").hidden = false; }
+$("quitNo").onclick = closeAsk;
+$("restartBtn").onclick = function(){
+  askQuit("Start over? This game will be lost.", "YES, RESTART", function(){
+    if(G) G.anim++; /* stop any moving chart */
+    stepPick(); /* back to the options: mode, weekly or monthly, company */
+    $("stage").scrollIntoView({behavior: REDUCED ? "auto" : "smooth", block:"start"});
+  });
+};
+$("exitBtn").onclick = function(){
+  askQuit("Leave the game and go to the home page?", "YES, EXIT", function(){ window.location.href = "/"; });
+};
+
 /* A- / A+ text size: steps the root font size; every rem on the page follows. */
 var rootPx = 16;
 function setFont(px){
@@ -1102,21 +1406,6 @@ function setFont(px){
 $("fontDown").onclick = function(){ setFont(rootPx - 2); };
 $("fontUp").onclick = function(){ setFont(rootPx + 2); };
 
-$("boardName").value = loadSavedName();
-$("boardName").oninput = function(){
-  saveName(this.value.trim());
-  if($("nickInput") && !$("nickInput").disabled) $("nickInput").value = this.value;
-};
-/* End the game at any point. An open call is bought back first, so the score is fair. */
-$("cashOut").onclick = function(){
-  if(!G){ $("boardStatus").textContent = "Pick a company and start a game first."; return; }
-  if(G.over){ $("postBox").scrollIntoView({block:"center"}); return; }
-  if(G.call && !G.call.closed){
-    var cost = greeks(price(), G.call.strike, (TERM - G.day)/252, G.iv).price*100;
-    G.cash -= cost; G.premKept -= cost; G.call.closed = true;
-  }
-  finish("", "you ended the game");
-};
 
 stepPick();
 MORE.forEach(function(m){
